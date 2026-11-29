@@ -1,4 +1,4 @@
-# Decrypt counterpart of enc.ps1 (Windows PowerShell 5.1 safe, ASCII only)
+﻿# Decrypt counterpart of enc.ps1 (Windows PowerShell 5.1 safe, ASCII only)
 # Usage: powershell -ExecutionPolicy Bypass -File dec.ps1 -In enc -Out plain -Password pw
 param(
   [Parameter(Mandatory=$true)][string]$In,
