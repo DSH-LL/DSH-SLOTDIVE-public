@@ -43,9 +43,12 @@ gh api repos/DSH-LL/DSH-SLOTDIVE-public/contents/README-共享约定.md -H "Acce
 # 2) 明文包：代码 / 技能 / 插件 / 工具（+ Release 里的美术大包）
 gh release download v2026-11-29 -R DSH-LL/DSH-SLOTDIVE-public -p "slotdive-*.zip" -D . --clobber
 
-# 3) 涉密包：先解密（memory / dshdata / harness-cfg / secrets）
+# 3) 涉密包下载（走 api.github.com；必须用 cmd 重定向，PowerShell 的 > 会把二进制写成 UTF-16）
+cmd /c "gh api repos/DSH-LL/DSH-SLOTDIVE-public/contents/packages/slotdive-memory.zip.enc -H ""Accept: application/vnd.github.raw"" > slotdive-memory.zip.enc"
+
+# 4) 解密（memory / dshdata / harness-cfg / secrets 同一个口令）
 powershell -ExecutionPolicy Bypass -File tools\dec.ps1 `
-  -In packages\slotdive-memory.zip.enc -Out slotdive-memory.zip -Password <口令>
+  -In slotdive-memory.zip.enc -Out slotdive-memory.zip -Password <口令>
 ```
 
 **口令不进仓库**：写在 `secrets\PASSPHRASE.txt`（随 U 盘走），或直接问主人。四条 `.enc` 共用同一个口令。
