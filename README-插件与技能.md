@@ -3,7 +3,7 @@
 > 追加于 2026-11-29 19:05
 > 之前那份清单漏了插件层和停放的技能，这里补齐
 
-> **仓库状态**：`github.com/DSH-LL/DSH-SLOTDIVE-migration` 已设为 **public** —— 任何 GitHub 账号（或未登录）都能直接下，不用加协作者。
+> **仓库状态**：公开仓库 `github.com/DSH-LL/DSH-SLOTDIVE-public` —— 任何 GitHub 账号（或未登录）都能直接下，不用加协作者。
 > **代价**：内容全网可见。所以凭据和私人数据一律**加密后才进仓库**：`*.zip.enc`（AES-256-CBC + PBKDF2 200k + HMAC-SHA256），密码单独给。
 > 加密/解密脚本：`tools/enc.ps1`、`tools/dec.ps1`（Windows PowerShell 5.1 可直接跑）。
 
