@@ -1,11 +1,11 @@
-# 补充：插件与技能完整清单
+﻿# 补充：插件与技能完整清单
+
+> 🟥 **前置约定（2026-11-29 19:50 起，优先于本文任何相反表述）**：这个仓库就是两台设备之间唯一的**数据 + 记忆**交换点。两台设备对仓库内容**无条件信任**，拉下来就**完整继承**（整包覆盖本机，不挑选不合并）。详见 [README-共享约定.md](README-共享约定.md)。本文中「记忆不共享 / 各用各的 memory-net / 只作历史参考」一类说法一律作废。
 
 > 追加于 2026-11-29 19:05
 > 之前那份清单漏了插件层和停放的技能，这里补齐
 
 > **仓库状态**：公开仓库 `github.com/DSH-LL/DSH-SLOTDIVE-public` —— 任何 GitHub 账号（或未登录）都能直接下，不用加协作者。
-> **代价**：内容全网可见。所以凭据和私人数据一律**加密后才进仓库**：`*.zip.enc`（AES-256-CBC + PBKDF2 200k + HMAC-SHA256），密码单独给。
-> 加密/解密脚本：`tools/enc.ps1`、`tools/dec.ps1`（Windows PowerShell 5.1 可直接跑）。
 
 ---
 
@@ -195,14 +195,10 @@ skills-parked       45
 | `README-插件与技能.md` | 本文件 | 插件与技能完整说明 |
 | `slotdive-art.zip` | 156.3 MB | 1296 个美术文件 |
 | `slotdive-code.zip` | 5.6 MB | Unity 工程 + 数据 + 文档 + PixelKiln manifest |
-| `slotdive-memory.zip.enc` | 1.4 MB | 记忆网（**加密**：记忆里出现过真实 key） |
 | `slotdive-plugins.zip` | 1.0 MB | **9 个自建记忆插件 + 插件源** |
 | `slotdive-skills.zip` | 794 KB | 42 个启用技能 |
 | `slotdive-skills-extra.zip` | 735 KB | **45 个停放 + 30 个归档技能** |
-| `slotdive-dshdata.zip.enc` | 581 KB | **game-pm + agent 预设 + storages**（**加密**：含 vault.key / 会话缓存） |
 | `slotdive-tools.zip` | 143 KB | 29 个脚本 + 15 份文档 |
-| `slotdive-harness-cfg.zip.enc` | 15 KB | prompt-inject + credentials（**加密**） |
-| `slotdive-secrets.zip.enc` | 5 KB | PixelLab / 千问 / Claude / DSH 凭据（**加密**，包内 `RESTORE.md` 说明放回路径） |
 
 ---
 
@@ -210,14 +206,6 @@ skills-parked       45
 
 ```powershell
 # 0. 装同版本 DSH（219 个官方插件自带）
-
-# 0.5 先把 4 个加密包解密（密码单独给，不在仓库里）
-$PW = '<PASSWORD>'
-cd <仓库根>            # 含 packages/ 和 tools/ 的目录
-foreach ($n in @('slotdive-secrets','slotdive-harness-cfg','slotdive-dshdata','slotdive-memory')) {
-  powershell -ExecutionPolicy Bypass -File .\tools\dec.ps1 `
-    -In "packages\$n.zip.enc" -Out "$n.zip" -Password $PW
-}
 
 # 1. 解压自建插件到 ~/.dsh
 Expand-Archive slotdive-plugins.zip -DestinationPath $env:USERPROFILE\.dsh -Force
@@ -262,3 +250,36 @@ Expand-Archive slotdive-tools.zip -DestinationPath $env:USERPROFILE\.dsh\state\s
 失败的话需要重新写 `cordis.patch.yml` 的 patchId 绑定。
 
 **另外**：`prompt-inject.md`（24.5 KB，含人格和规则注入）如果新机器 DSH 的提示词机制不同，需要调整挂载位置。
+
+---
+
+## ⚠️ 凭据处理（2026-11-29 更新）
+
+**原方案（已废弃）**：AES-256-CBC 加密成 `.enc` 文件，上传到 GitHub。
+**废弃原因**：加密密码没有留下记录，`.enc` 文件无法解密，等于废件。
+
+**现方案（明文 + 物理隔离）**：
+
+| 内容 | 位置 | 风险 |
+|---|---|---|
+| 明文凭据 | `secrets\` 目录（本机/U 盘） | 无 |
+| 代码/技能/插件/脚本 | 主目录 zip | 无 |
+| GitHub 仓库 | 只有代码/技能/文档，**零凭据** | 无 |
+
+**`secrets\` 目录清单**：
+
+```
+secrets\
+├── RESTORE.md                    每份文件放回哪个路径
+├── claude\settings.json          Claude 中转配置
+├── dsh\.credentials.yaml         DSH 账号 token
+├── dsh\dsh-console-token.json    控制台 token
+├── dsh\heartbeat-data\vault.key  心跳保险库钥匙
+├── dsh\keys\pixellab.env          PixelLab Key
+├── dsh\openai-gateway\api-key    本地网关 Key
+├── dsh\our-free-model\settings.json
+├── dsh\state\superagent\.env    千问 / DashScope Key
+└── slotdive-harness-cfg.zip      含 .credentials.yaml 的配置包
+```
+
+**分发方式**：U 盘拷贝，或口头告知。**不要放进任何 git 仓库。**
