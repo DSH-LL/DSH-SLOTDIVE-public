@@ -4,7 +4,7 @@
 > 用途：把《SLOTDIVE 深渊回响》的全部开发资产、凭据、工具链搬到硬件达标的另一台机器
 > 原则：**只写扫盘确认过的事实**，不凭记忆补
 
-> **仓库状态**：`DSH-LL/DSH-SLOTDIVE-migration` 已设为 **public**。
+> **仓库状态**：新建公开仓库 `DSH-LL/DSH-SLOTDIVE-public`（旧的 `DSH-SLOTDIVE-migration` 仍私有，只是历史备份）。
 > 好处：另一台设备用任何 GitHub 账号（甚至不登录）都能直接拉，不用加协作者。
 > 代价：仓库内容全网可见 —— 所以**明文凭据一律不进仓库**，只放加密包（见第一节末尾「凭据包」）。
 
@@ -82,16 +82,16 @@ UU API: <ENCRYPTED>
 ### 6. GitHub
 
 ```
-迁移仓库（公开）：https://github.com/DSH-LL/DSH-SLOTDIVE-migration
+迁移仓库（公开）：https://github.com/DSH-LL/DSH-SLOTDIVE-public
 分支：main
 内容：3 份 README + packages/ 下全部 zip + 大美术包（挂 Release）
 ```
 → **公开仓库，任何 GitHub 账号（或未登录）都能直接下载，不需要邀请协作者。**
 → 另一台设备登录的是别的账号也没关系，直接：
 ```
-https://codeload.github.com/DSH-LL/DSH-SLOTDIVE-migration/zip/refs/heads/main
+https://codeload.github.com/DSH-LL/DSH-SLOTDIVE-public/zip/refs/heads/main
 ```
-→ 旧仓库 `DSH-SLOTDIVE-v1`（私有）保留为历史，不必再用。
+→ 两个旧私有仓库 `DSH-SLOTDIVE-v1` / `DSH-SLOTDIVE-migration` 只当历史备份，**不要公开**：后者的 git 历史里有过明文凭据提交，公开等于把 key 发出去。
 
 ### 7. 凭据包（加密）
 
