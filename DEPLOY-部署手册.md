@@ -198,7 +198,11 @@ bilta-gilata1 "dark purple metal dungeon floor" --mode scene --size 128 --output
 ### 2.1 从 GitHub 拉（本仓库）
 
 ```powershell
-gh repo clone DSH-LL/DSH-SLOTDIVE-migration
+# 公开仓库，任何 GitHub 账号（甚至不登录）都能下，不用加协作者
+# 本机 github.com 直连被墙，用 codeload 或 gh api：
+curl.exe -L -o repo.zip https://codeload.github.com/DSH-LL/DSH-SLOTDIVE-public/zip/refs/heads/main
+# 或者（已登录 gh 的机器）：
+gh repo clone DSH-LL/DSH-SLOTDIVE-public
 ```
 
 包含：
@@ -207,7 +211,10 @@ gh repo clone DSH-LL/DSH-SLOTDIVE-migration
 - `packages/slotdive-skills.zip` 42 个启用技能
 - `packages/slotdive-skills-extra.zip` 45 个停放 + 30 个归档技能
 - `packages/slotdive-tools.zip` 29 个工具脚本 + 15 份文档
-- Release `v2026-11-29` 里的 `slotdive-code.zip`（Unity 工程）
+- `packages/slotdive-code.zip` Unity 工程（5.6 MB，contents API 内）
+- `packages/*.zip.enc` 4 个加密包（凭据 / 配置 / dshdata / 记忆），口令见 `secrets\PASSPHRASE.txt`（不进仓库）
+- `tools/enc.ps1`、`tools/dec.ps1` 加解密脚本
+- Release `v2026-11-29`：`slotdive-art.zip`（156 MB，1296 个美术文件）
 
 ### 2.2 从 U 盘拿（**GitHub 上没有**）
 
@@ -398,23 +405,37 @@ user32.PrintWindow(hwnd, hdc, 2)   # PW_RENDERFULLCONTENT
 
 ---
 
-## ⚠️ 凭据处理（2026-11-29 更新）
+## ⚠️ 凭据处理（2026-11-29 更正，agent-7）
 
-**原方案（已废弃）**：AES-256-CBC 加密成 `.enc` 文件，上传到 GitHub。
-**废弃原因**：加密密码没有留下记录，`.enc` 文件无法解密，等于废件。
+**当前做法：加密包 + 口令分离。两样都要，缺一不可。**
 
-**现方案（明文 + 物理隔离）**：
-
-| 内容 | 位置 | 风险 |
+| 内容 | 位置 | 说明 |
 |---|---|---|
-| 明文凭据 | `secrets\` 目录（本机/U 盘） | 无 |
-| 代码/技能/插件/脚本 | 主目录 zip | 无 |
-| GitHub 仓库 | 只有代码/技能/文档，**零凭据** | 无 |
+| 加密凭据包 | 仓库 `packages/slotdive-secrets.zip.enc` 等 4 个 | AES-256-CBC + PBKDF2(200k, SHA256) + HMAC-SHA256 |
+| 口令 | 只在 `secrets\PASSPHRASE.txt`（本机 / U 盘 / 口头） | **绝不进仓库** |
+| 明文凭据 | `secrets\` 目录（本机 / U 盘） | 兜底，可绕过加密包 |
 
-**`secrets\` 目录清单**：
+解密（新机器，GitHub 上拿包 + 口头拿口令）：
+
+```powershell
+$PW = '<secrets\PASSPHRASE.txt 里的口令>'
+foreach ($n in @('slotdive-secrets','slotdive-harness-cfg','slotdive-dshdata','slotdive-memory')) {
+  powershell -ExecutionPolicy Bypass -File .\tools\dec.ps1 `
+    -In "packages\$n.zip.enc" -Out "$n.zip" -Password $PW
+}
+```
+
+已验证：本机用该口令能把 4 个 `.enc` 全部解开（HMAC 通过、字节与明文包一致）。
+仓库里**没有任何明文凭据**（README 里的 key 全部是 `<ENCRYPTED>` 占位符）。
+
+**为什么不用「纯 U 盘」方案**：另一台设备登录的是另一个 GitHub 账号，走仓库才不需要授权；
+口令单独口头/纸面给，等于把"传输"和"密钥"分开，公开仓库里只有密文。
+
+`secrets\` 目录清单：
 
 ```
 secrets\
+├── PASSPHRASE.txt                加密包口令（不进仓库）
 ├── RESTORE.md                    每份文件放回哪个路径
 ├── claude\settings.json          Claude 中转配置
 ├── dsh\.credentials.yaml         DSH 账号 token
@@ -426,5 +447,3 @@ secrets\
 ├── dsh\state\superagent\.env    千问 / DashScope Key
 └── slotdive-harness-cfg.zip      含 .credentials.yaml 的配置包
 ```
-
-**分发方式**：U 盘拷贝，或口头告知。**不要放进任何 git 仓库。**
