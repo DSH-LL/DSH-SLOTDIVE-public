@@ -1,4 +1,4 @@
-# AES-256-CBC + HMAC-SHA256 file encryption (Windows PowerShell 5.1 safe, ASCII only)
+﻿# AES-256-CBC + HMAC-SHA256 file encryption (Windows PowerShell 5.1 safe, ASCII only)
 # Usage: powershell -ExecutionPolicy Bypass -File enc.ps1 -In plain -Out enc -Password pw
 param(
   [Parameter(Mandatory=$true)][string]$In,
