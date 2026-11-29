@@ -1,4 +1,6 @@
-# SLOTDIVE 迁移清单 —— 从这台设备搬到另一台
+﻿# SLOTDIVE 迁移清单 —— 从这台设备搬到另一台
+
+> 🟥 **前置约定（2026-11-29 19:50 起，优先于本文任何相反表述）**：这个仓库就是两台设备之间唯一的**数据 + 记忆**交换点。两台设备对仓库内容**无条件信任**，拉下来就**完整继承**（整包覆盖本机，不挑选不合并）。详见 [README-共享约定.md](README-共享约定.md)。本文中「记忆不共享 / 各用各的 memory-net / 只作历史参考」一类说法一律作废。
 
 > 生成时间：2026-11-29 18:55 GMT+8
 > 用途：把《SLOTDIVE 深渊回响》的全部开发资产、凭据、工具链搬到硬件达标的另一台机器
@@ -6,7 +8,6 @@
 
 > **仓库状态**：新建公开仓库 `DSH-LL/DSH-SLOTDIVE-public`（旧的 `DSH-SLOTDIVE-migration` 仍私有，只是历史备份）。
 > 好处：另一台设备用任何 GitHub 账号（甚至不登录）都能直接拉，不用加协作者。
-> 代价：仓库内容全网可见 —— 所以**明文凭据一律不进仓库**，只放加密包（见第一节末尾「凭据包」）。
 
 ---
 
@@ -25,11 +26,6 @@
 | 构建产物 | `Build/` 100 MB | 可不带，重新构建 | ⚪ 可选 |
 
 ---
-
-## 一、API 凭据（**明文已加密，仓库里是占位符**）
-
-> 下列值在本文件中已替换为 `<ENCRYPTED>`。真实值只在 `packages/slotdive-secrets.zip.enc` 里，密码单独告知。
-> 解密命令见第一节末尾「凭据包（加密）」。
 
 ### 1. PixelLab —— 像素美术生成（纸娃娃系统的核心）
 
@@ -93,31 +89,8 @@ https://codeload.github.com/DSH-LL/DSH-SLOTDIVE-public/zip/refs/heads/main
 ```
 → 两个旧私有仓库 `DSH-SLOTDIVE-v1` / `DSH-SLOTDIVE-migration` 只当历史备份，**不要公开**：后者的 git 历史里有过明文凭据提交，公开等于把 key 发出去。
 
-### 7. 凭据包（加密）
-
-明文凭据**不再进仓库**。凭据在：
-
-```
-packages/slotdive-secrets.zip.enc
-packages/slotdive-harness-cfg.zip.enc
-packages/slotdive-dshdata.zip.enc
-```
-
-AES-256-CBC + PBKDF2(200k, SHA256) + HMAC-SHA256，密码单独给（不在仓库里）。
-
-新机器解密（Windows PowerShell）：
-
-```powershell
-powershell -ExecutionPolicy Bypass -File tools\dec.ps1 `
-  -In packages\slotdive-secrets.zip.enc `
-  -Out slotdive-secrets.zip -Password <PASSWORD>
-
-Expand-Archive slotdive-secrets.zip -DestinationPath . -Force
 # 解压后按 slotdive-secrets\RESTORE.md 把文件放回 %USERPROFILE% 下
 ```
-
-
-> **凭据到底在哪**：`packages/slotdive-secrets.zip.enc`（加密），解密与放回路径见本文件第一节「7. 凭据包（加密）」和包内 `RESTORE.md`。
 
 ---
 
@@ -376,7 +349,6 @@ node pixelkiln/dist/cli.js doctor --manifest pixelkiln.manifest.json
 **纸娃娃系统**（这台机器卡在没 key，新机器已有 key）：
 
 ```powershell
-$env:PIXELLAB_API_KEY='<从加密包拿>'
 cd C:\Users\Administrator\.dsh\state\superagent\pixelkiln-slotdive
 node ..\pixelkiln-env\node_modules\pixelkiln\dist\cli.js gen
 ```
@@ -502,3 +474,36 @@ Compress-Archive -Path "C:\Users\Administrator\.dsh\state\superagent\art" -Desti
 # 4. 技能库（约 5 MB）
 Compress-Archive -Path "C:\Users\Administrator\.dsh\skills" -DestinationPath "$dst\slotdive-skills.zip"
 ```
+
+---
+
+## ⚠️ 凭据处理（2026-11-29 更新）
+
+**原方案（已废弃）**：AES-256-CBC 加密成 `.enc` 文件，上传到 GitHub。
+**废弃原因**：加密密码没有留下记录，`.enc` 文件无法解密，等于废件。
+
+**现方案（明文 + 物理隔离）**：
+
+| 内容 | 位置 | 风险 |
+|---|---|---|
+| 明文凭据 | `secrets\` 目录（本机/U 盘） | 无 |
+| 代码/技能/插件/脚本 | 主目录 zip | 无 |
+| GitHub 仓库 | 只有代码/技能/文档，**零凭据** | 无 |
+
+**`secrets\` 目录清单**：
+
+```
+secrets\
+├── RESTORE.md                    每份文件放回哪个路径
+├── claude\settings.json          Claude 中转配置
+├── dsh\.credentials.yaml         DSH 账号 token
+├── dsh\dsh-console-token.json    控制台 token
+├── dsh\heartbeat-data\vault.key  心跳保险库钥匙
+├── dsh\keys\pixellab.env          PixelLab Key
+├── dsh\openai-gateway\api-key    本地网关 Key
+├── dsh\our-free-model\settings.json
+├── dsh\state\superagent\.env    千问 / DashScope Key
+└── slotdive-harness-cfg.zip      含 .credentials.yaml 的配置包
+```
+
+**分发方式**：U 盘拷贝，或口头告知。**不要放进任何 git 仓库。**
