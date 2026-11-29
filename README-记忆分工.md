@@ -1,9 +1,6 @@
-# 两台设备的记忆分工（方案 B：主从隔离）
+﻿# 两台设备的记忆分工（方案 B：主从隔离）
 
-> **注意**：本仓库已设为 **public**。`slotdive-memory.zip` 记忆里出现过真实 API key，所以已加密为
-> `packages/slotdive-memory.zip.enc`；解密：`tools/dec.ps1`（见 README-插件与技能.md 第 0.5 步）。
-> 密码单独给，不在仓库里。
-
+> 🟥 **前置约定（2026-11-29 19:50 起，优先于本文任何相反表述）**：这个仓库就是两台设备之间唯一的**数据 + 记忆**交换点。两台设备对仓库内容**无条件信任**，拉下来就**完整继承**（整包覆盖本机，不挑选不合并）。详见 [README-共享约定.md](README-共享约定.md)。本文中「记忆不共享 / 各用各的 memory-net / 只作历史参考」一类说法一律作废。
 
 > 决定时间：2026-11-29 19:05
 > 决策人：主人
@@ -168,3 +165,36 @@ Expand-Archive slotdive-memory.zip -DestinationPath D:\slotdive-memory-archive
 **工作量约 1 小时**，且不可逆（要备份原文件）。
 
 登记在案，等真的需要再动。
+
+---
+
+## ⚠️ 凭据处理（2026-11-29 更新）
+
+**原方案（已废弃）**：AES-256-CBC 加密成 `.enc` 文件，上传到 GitHub。
+**废弃原因**：加密密码没有留下记录，`.enc` 文件无法解密，等于废件。
+
+**现方案（明文 + 物理隔离）**：
+
+| 内容 | 位置 | 风险 |
+|---|---|---|
+| 明文凭据 | `secrets\` 目录（本机/U 盘） | 无 |
+| 代码/技能/插件/脚本 | 主目录 zip | 无 |
+| GitHub 仓库 | 只有代码/技能/文档，**零凭据** | 无 |
+
+**`secrets\` 目录清单**：
+
+```
+secrets\
+├── RESTORE.md                    每份文件放回哪个路径
+├── claude\settings.json          Claude 中转配置
+├── dsh\.credentials.yaml         DSH 账号 token
+├── dsh\dsh-console-token.json    控制台 token
+├── dsh\heartbeat-data\vault.key  心跳保险库钥匙
+├── dsh\keys\pixellab.env          PixelLab Key
+├── dsh\openai-gateway\api-key    本地网关 Key
+├── dsh\our-free-model\settings.json
+├── dsh\state\superagent\.env    千问 / DashScope Key
+└── slotdive-harness-cfg.zip      含 .credentials.yaml 的配置包
+```
+
+**分发方式**：U 盘拷贝，或口头告知。**不要放进任何 git 仓库。**
